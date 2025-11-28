@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chinese Zodiac Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E53E3E',
+                        secondary: '#805AD5',
+                        accent: '#38B2AC',
+                        neutral: '#F7FAFC',
+                        'neutral-dark': '#2D3748'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            .zodiac-card {
+                transition: all 0.3s ease;
+            }
+            .zodiac-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary focus:border-primary;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-neutral to-blue-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-neutral-dark mb-2 text-shadow">Chinese Zodiac Calculator</h1>
+            <p class="text-lg text-gray-600">Discover your Chinese zodiac sign and learn about your personality traits!</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+            <!-- Input Section -->
+            <section class="mb-8">
+                <div class="flex flex-col md:flex-row gap-4 items-center justify-center">
+                    <div class="w-full md:w-1/2">
+                        <label for="birthYear" class="block text-sm font-medium text-gray-700 mb-1 text-left">Enter your birth year:</label>
+                        <div class="relative">
+                            <input 
+                                type="number" 
+                                id="birthYear" 
+                                min="1900" 
+                                max="2100" 
+                                class="w-full px-4 py-3 rounded-lg border border-gray-300 input-focus transition duration-200 ease-in-out"
+                                placeholder="e.g., 1990"
+                            >
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <i class="fa fa-calendar text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <button 
+                        id="calculateBtn" 
+                        class="w-full md:w-auto bg-primary hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg transition duration-200 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+                    >
+                        Calculate
+                    </button>
+                </div>
+            </section>
+
+            <!-- Result Section -->
+            <section id="resultSection" class="hidden">
+                <div class="border-t border-gray-200 pt-6">
+                    <h2 class="text-2xl font-bold text-center mb-6">Your Chinese Zodiac Sign</h2>
+                    
+                    <div class="flex flex-col items-center">
+                        <!-- Zodiac Animal Image -->
+                        <div id="zodiacImage" class="w-48 h-48 mb-4 flex items-center justify-center">
+                            <!-- Image will be inserted here -->
+                        </div>
+                        
+                        <!-- Zodiac Info -->
+                        <div class="text-center mb-6">
+                            <h3 id="zodiacName" class="text-3xl font-bold text-primary mb-2"></h3>
+                            <p id="zodiacExample" class="text-2xl text-gray-600 mb-4"></p>
+                            <p id="zodiacYears" class="text-gray-500 mb-6"></p>
+                        </div>
+                        
+                        <!-- Personality Traits -->
+                        <div class="bg-blue-50 rounded-xl p-6 w-full max-w-md">
+                            <h4 class="text-xl font-bold text-gray-800 mb-3">Personality Traits:</h4>
+                            <ul id="zodiacTraits" class="text-gray-700 space-y-2">
+                                <!-- Traits will be inserted here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Chinese Zodiac Background Information -->
+        <section id="backgroundSection" class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+            <h2 class="text-2xl font-bold text-neutral-dark mb-4">Chinese Zodiac Background</h2>
+            <div class="text-gray-700 space-y-4">
+                <p>
+                    The Chinese zodiac, also known as Sheng Xiao, is a repeating cycle of 12 years, 
+                    with each year represented by an animal and its reputed attributes. 
+                    The 12 zodiac animals are Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Goat, Monkey, Rooster, Dog, and Pig.
+                </p>
+                <p>
+                    In Chinese culture, asking someone's age directly can sometimes be considered impolite, 
+                    especially when talking to older people or those you've just met. Instead, people often ask, 
+                    "What is your zodiac sign?" (你属什么? - Nǐ shǔ shénme?).
+                </p>
+                <p>
+                    This indirect approach allows people to determine each other's approximate age range 
+                    without asking the exact number, which is more polite in Chinese social contexts.
+                </p>
+            </div>
+        </section>
+
+        <!-- Chinese Zodiac Overview -->
+        <section class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+            <h2 class="text-2xl font-bold text-neutral-dark mb-6 text-center">Chinese Zodiac Overview</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6">
+                <!-- Zodiac overview will be inserted here by JavaScript -->
+            </div>
+        </section>
+
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-gray-500 text-sm py-6">
+        <p>© 2025 Chinese Zodiac Calculator | Designed with ❤️</p>
+    </footer>
+
+    <script>
+        // Zodiac data with bilingual traits
+        const zodiacData = [
+            {
+                name: "Rat",
+                chineseName: "鼠",
+                pinyin: "shǔ",
+                years: [1924, 1936, 1948, 1960, 1972, 1984, 1996, 2008, 2020, 2032],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/559583ca7b074e978afd948078c39dc6~tplv-a9rns2rl98-image.image?rcl=2025112810240628BA9F84810E54B3E644&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766888667&x-signature=NpSeE%2Fu5zdshtwg6Vhsx6lW61s0%3D",
+                traits: [
+                    "Quick-witted and resourceful<br><span class='text-gray-600'>机智灵敏 Jīzhì língmǐn</span>",
+                    "Intelligent and adaptable<br><span class='text-gray-600'>聪明适应 Cōngmíng shìyìng</span>",
+                    "Ambitious and hardworking<br><span class='text-gray-600'>雄心勃勃 Xióngxīn bóbó</span>",
+                    "Can be impatient and stubborn<br><span class='text-gray-600'>可能急躁固执 Kěnéng jízào gùzhí</span>"
+                ]
+            },
+            {
+                name: "Ox",
+                chineseName: "牛",
+                pinyin: "niú",
+                years: [1925, 1937, 1949, 1961, 1973, 1985, 1997, 2009, 2021, 2033],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/63c68cf30b3141699d7035754bd1bb06~tplv-a9rns2rl98-image.image?rcl=2025112810240628BA9F84810E54B3E644&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766888680&x-signature=u%2BNbCjYTE6a5YrUXMxxTqt0vrOU%3D",
+                traits: [
+                    "Dependable and trustworthy<br><span class='text-gray-600'>可靠可信 Kěkào kěxìn</span>",
+                    "Patient and methodical<br><span class='text-gray-600'>耐心有条理 Nàixīn yǒu tiáolǐ</span>",
+                    "Strong-willed and determined<br><span class='text-gray-600'>意志坚强 Yìzhì jiānqiáng</span>",
+                    "Can be stubborn and rigid<br><span class='text-gray-600'>可能固执刻板 Kěnéng gùzhí kèbǎn</span>"
+                ]
+            },
+            {
+                name: "Tiger",
+                chineseName: "虎",
+                pinyin: "hǔ",
+                years: [1926, 1938, 1950, 1962, 1974, 1986, 1998, 2010, 2022, 2034],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/93f45157d04d4bc7901472de2e8556d2~tplv-a9rns2rl98-image.image?rcl=2025112810240628BA9F84810E54B3E644&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766888697&x-signature=lwfGX%2FBwLBjDfM1jqQEjnlhLQhg%3D",
+                traits: [
+                    "Brave and confident<br><span class='text-gray-600'>勇敢自信 Yǒnggǎn zìxìn</span>",
+                    "Passionate and competitive<br><span class='text-gray-600'>热情好胜 Rèqíng hàoshèng</span>",
+                    "Courageous and charismatic<br><span class='text-gray-600'>有勇气有魅力 Yǒu yǒngqì yǒu mèilì</span>",
+                    "Can be impulsive and restless<br><span class='text-gray-600'>可能冲动不安 Kěnéng chōngdòng bù'ān</span>"
+                ]
+            },
+            {
+                name: "Rabbit",
+                chineseName: "兔",
+                pinyin: "tù",
+                years: [1927, 1939, 1951, 1963, 1975, 1987, 1999, 2011, 2023, 2035],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/adc84250cca24f6e924ad1bd8b7f0fae~tplv-a9rns2rl98-image.image?rcl=2025112810240628BA9F84810E54B3E644&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766888742&x-signature=SEUtL7ViRRXsnbKM5WbLwYzJQZI%3D",
+                traits: [
+                    "Gentle and compassionate<br><span class='text-gray-600'>温柔慈悲 Wēnróu cíbēi</span>",
+                    "Intuitive and artistic<br><span class='text-gray-600'>直觉艺术 Zhíjué yìshù</span>",
+                    "Diplomatic and gracious<br><span class='text-gray-600'>圆滑优雅 Yuánhuá yōuyǎ</span>",
+                    "Can be overly cautious and indecisive<br><span class='text-gray-600'>可能过于谨慎犹豫不决 Kěnéng guòyú jǐnshèn yóuyùbùjué</span>"
+                ]
+            },
+            {
+                name: "Dragon",
+                chineseName: "龙",
+                pinyin: "lóng",
+                years: [1928, 1940, 1952, 1964, 1976, 1988, 2000, 2012, 2024, 2036],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/1ca4743d996a4a9980f41be838ce441f~tplv-a9rns2rl98-image.image?rcl=2025112810240628BA9F84810E54B3E644&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766888755&x-signature=okImy1yeOE0z65sx6pdD4qKfh6w%3D",
+                traits: [
+                    "Confident and charismatic<br><span class='text-gray-600'>自信有魅力 Zìxìn yǒu mèilì</span>",
+                    "Ambitious and energetic<br><span class='text-gray-600'>雄心勃勃充满活力 Xióngxīn bóbó chōngmǎn huólì</span>",
+                    "Strong and powerful<br><span class='text-gray-600'>强大有力 Qiángdà yǒu lì</span>",
+                    "Can be arrogant and impatient<br><span class='text-gray-600'>可能傲慢急躁 Kěnéng àomàn jízào</span>"
+                ]
+            },
+            {
+                name: "Snake",
+                chineseName: "蛇",
+                pinyin: "shé",
+                years: [1929, 1941, 1953, 1965, 1977, 1989, 2001, 2013, 2025, 2037],
+                image: "https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/5589ae08b54f454a8ac07fa3412f261a~tplv-a9rns2rl98-image.image?rcl=2025112810240628BA9F84810E54B3E644&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766888782&x-signature=TTQpia5vKTkY0e6LxM9LZwIOzOI%3D",
+                traits: [
+                    "Wise and intuitive<br><span class='text-gray-600'>聪明直觉 Cōngmíng zhíjué</span>",
+                    "Patient and strategic<br><span class='text-gray-600'>耐心有策略 Nàixīn yǒu cèlüè</span>",
+                    "Charming and sophisticated<br><span class='text-gray-600'>迷人优雅 Mírén yōuyǎ</span>",
+                    "Can be secretive and suspicious<br><span class='text-gray-600'>可能神秘多疑 Kěnéng shénmì duōyí</span>"
+                ]
+            },
+            {
+                name: "Horse",
+                chineseName: "马",
+                pinyin: "mǎ",
+                years: [1930, 1942, 1954, 1966, 1978, 1990, 2002, 2014, 2026, 2038],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/87a2d79e972a4af7b64e46a1a6573be5~tplv-a9rns2rl98-image.image?rcl=2025112810240628BA9F84810E54B3E644&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766888791&x-signature=vQTNZrRTSt81Oq8bin02sgTnmIo%3D",
+                traits: [
+                    "Energetic and independent<br><span class='text-gray-600'>精力充沛独立 Jīnglì chōngpèi dúlì</span>",
+                    "Friendly and optimistic<br><span class='text-gray-600'>友好乐观 Yǒuhǎo lèguān</span>",
+                    "Adventurous and free-spirited<br><span class='text-gray-600'>冒险自由 Màoxiǎn zìyóu</span>",
+                    "Can be impatient and impulsive<br><span class='text-gray-600'>可能急躁冲动 Kěnéng jízào chōngdòng</span>"
+                ]
+            },
+            {
+                name: "Goat",
+                chineseName: "羊",
+                pinyin: "yáng",
+                years: [1931, 1943, 1955, 1967, 1979, 1991, 2003, 2015, 2027, 2039],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/c7ad50708fad4b3f987a6c4213463a54~tplv-a9rns2rl98-image.image?rcl=2025112810240628BA9F84810E54B3E644&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766888803&x-signature=sK4Uj8SpQo0MB7FlcDQwifnTLbI%3D",
+                traits: [
+                    "Gentle and kind-hearted<br><span class='text-gray-600'>温柔善良 Wēnróu shànliáng</span>",
+                    "Creative and artistic<br><span class='text-gray-600'>有创造力艺术 Yǒu chuàngzào lì yìshù</span>",
+                    "Compassionate and empathetic<br><span class='text-gray-600'>富有同情心 Fùyǒu tóngqíng xīn</span>",
+                    "Can be timid and indecisive<br><span class='text-gray-600'>可能胆小犹豫不决 Kěnéng dǎnxiǎo yōuyùbùjué</span>"
+                ]
+            },
+            {
+                name: "Monkey",
+                chineseName: "猴",
+                pinyin: "hóu",
+                years: [1932, 1944, 1956, 1968, 1980, 1992, 2004, 2016, 2028, 2040],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/d49cdddb47914a6ab7867f768715ec21~tplv-a9rns2rl98-image.image?rcl=2025112810240628BA9F84810E54B3E644&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766888813&x-signature=tKXL2YQBNXtx1lc23dS8r%2FgxAjE%3D",
+                traits: [
+                    "Intelligent and clever<br><span class='text-gray-600'>聪明伶俐 Cōngmíng línglì</span>",
+                    "Playful and energetic<br><span class='text-gray-600'>顽皮精力充沛 Wánpí jīnglì chōngpèi</span>",
+                    "Quick-witted and adaptable<br><span class='text-gray-600'>机智适应 Jīzhì shìyìng</span>",
+                    "Can be mischievous and restless<br><span class='text-gray-600'>可能调皮不安 Kěnéng tiáopí bù'ān</span>"
+                ]
+            },
+            {
+                name: "Rooster",
+                chineseName: "鸡",
+                pinyin: "jī",
+                years: [1933, 1945, 1957, 1969, 1981, 1993, 2005, 2017, 2029, 2041],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/9d6b03cfb7964319b485d70dbb7205fc~tplv-a9rns2rl98-image.image?rcl=20251128103101AADDB9CC4A8183E477FF&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766889178&x-signature=pQmWWzdk7KURH9j6MC1tUf26jf8%3D",
+                traits: [
+                    "Hardworking and diligent<br><span class='text-gray-600'>勤劳刻苦 Qínláo kèkǔ</span>",
+                    "Confident and straightforward<br><span class='text-gray-600'>自信直率 Zìxìn zhíshuài</span>",
+                    "Organized and precise<br><span class='text-gray-600'>有条理精确 Yǒu tiáolǐ jīngquè</span>",
+                    "Can be overly critical and blunt<br><span class='text-gray-600'>可能过于挑剔直率 Kěnéng guòyú tiāotī zhíshuài</span>"
+                ]
+            },
+            {
+                name: "Dog",
+                chineseName: "狗",
+                pinyin: "gǒu",
+                years: [1934, 1946, 1958, 1970, 1982, 1994, 2006, 2018, 2030, 2042],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/f4e2d7f7afbc46ab9edc61790bb7c261~tplv-a9rns2rl98-image.image?rcl=20251128103101AADDB9CC4A8183E477FF&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766889196&x-signature=IPfGUy9YFkRbHFeUana1qE5XH%2Bw%3D",
+                traits: [
+                    "Loyal and faithful<br><span class='text-gray-600'>忠诚可靠 Zhōngchéng kěkào</span>",
+                    "Honest and responsible<br><span class='text-gray-600'>诚实负责 Chéngshí fùzé</span>",
+                    "Protective and caring<br><span class='text-gray-600'>保护关爱 Bǎohù guān'ài</span>",
+                    "Can be overly cautious and pessimistic<br><span class='text-gray-600'>可能过于谨慎悲观 Kěnéng guòyú jǐnshèn bēiguān</span>"
+                ]
+            },
+            {
+                name: "Pig",
+                chineseName: "猪",
+                pinyin: "zhū",
+                years: [1935, 1947, 1959, 1971, 1983, 1995, 2007, 2019, 2031, 2043],
+                image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/5eaf694d7e84499bab2e81b99f9f2b51~tplv-a9rns2rl98-image.image?rcl=20251128103101AADDB9CC4A8183E477FF&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1766889210&x-signature=CV9yvbsN6u9n6j6CgkP4h0DyFgI%3D",
+                traits: [
+                    "Generous and kind<br><span class='text-gray-600'>慷慨善良 Kāngkǎi shànliáng</span>",
+                    "Honest and straightforward<br><span class='text-gray-600'>诚实直率 Chéngshí zhíshuài</span>",
+                    "Hardworking and dedicated<br><span class='text-gray-600'>勤劳专注 Qínláo zhuānzhù</span>",
+                    "Can be naive and overly trusting<br><span class='text-gray-600'>可能天真过于信任 Kěnéng tiānzhēn guòyú xìnrèn</span>"
+                ]
+            }
+        ];
+
+        // DOM Elements
+        const birthYearInput = document.getElementById('birthYear');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultSection = document.getElementById('resultSection');
+        const zodiacImage = document.getElementById('zodiacImage');
+        const zodiacName = document.getElementById('zodiacName');
+        const zodiacExample = document.getElementById('zodiacExample');
+        const zodiacYears = document.getElementById('zodiacYears');
+        const zodiacTraits = document.getElementById('zodiacTraits');
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Keep input field empty by default
+            birthYearInput.value = '';
+            
+            // Add event listeners
+            calculateBtn.addEventListener('click', calculateZodiac);
+            birthYearInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    calculateZodiac();
+                }
+            });
+            
+            // Create zodiac overview
+            createZodiacOverview();
+        });
+        
+        // Create zodiac overview
+        function createZodiacOverview() {
+            const zodiacOverviewGrid = document.querySelector('.grid');
+            if (zodiacOverviewGrid) {
+                zodiacData.forEach((zodiac, index) => {
+                    const zodiacCard = document.createElement('div');
+                    zodiacCard.className = 'text-center p-2';
+                    
+                    // Get the 8 years before 2040
+                    const yearsBefore2040 = zodiac.years.filter(year => year < 2040).slice(-8);
+                    
+                    zodiacCard.innerHTML = `
+                        <div class="flex flex-col items-center p-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200">
+                            <img src="${zodiac.image}" alt="${zodiac.name}" class="w-16 h-16 object-contain mx-auto mb-2">
+                            <div class="text-center">
+                                <p class="font-bold text-gray-800">${zodiac.chineseName}</p>
+                                <p class="text-sm text-purple-700">${zodiac.pinyin}</p>
+                                <div class="grid grid-cols-2 gap-1 mt-2">
+                                    ${yearsBefore2040.map(year => `<span class="text-xs text-gray-500">${year}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    zodiacOverviewGrid.appendChild(zodiacCard);
+                    
+                    // Simple fade-in animation
+                    gsap.from(zodiacCard, {
+                        opacity: 0,
+                        y: 10,
+                        duration: 0.3,
+                        delay: index * 0.05,
+                        ease: 'power2.out'
+                    });
+                });
+            }
+        }
+
+        // Calculate zodiac sign based on birth year
+        function calculateZodiac() {
+            const birthYear = parseInt(birthYearInput.value);
+            
+            // Validate input
+            if (isNaN(birthYear) || birthYear < 1900 || birthYear > 2100) {
+                alert('Please enter a valid year between 1900 and 2100.');
+                return;
+            }
+            
+            // Calculate zodiac index (Chinese zodiac starts with Rat at 1900)
+            const zodiacIndex = (birthYear - 1900) % 12;
+            const zodiac = zodiacData[zodiacIndex];
+            
+            // Display results
+            displayResults(zodiac);
+        }
+
+        // Display zodiac results
+        function displayResults(zodiac) {
+            // Update DOM elements
+            zodiacImage.innerHTML = `<img src="${zodiac.image}" alt="${zodiac.name}" class="w-full h-full object-contain">`;
+            zodiacName.textContent = `${zodiac.chineseName} (${zodiac.pinyin}) - ${zodiac.name}`;
+            zodiacExample.innerHTML = `I was born in the Year of the ${zodiac.name}.<br><span class="text-purple-600 font-bold">我属${zodiac.chineseName} <span class="text-purple-600">Wǒ shǔ ${zodiac.pinyin}。</span></span>`;
+            
+            // Display the 10 most recent zodiac years
+            const recentYears = zodiac.years.slice(-10).reverse();
+            zodiacYears.textContent = recentYears.join(', ');
+            
+            // Clear and update traits
+            zodiacTraits.innerHTML = '';
+            zodiac.traits.forEach(trait => {
+                const traitItem = document.createElement('li');
+                traitItem.className = 'flex items-start';
+                traitItem.innerHTML = `
+                    <i class="fa fa-check-circle text-accent mt-1 mr-2"></i>
+                    <span>${trait}</span>
+                `;
+                zodiacTraits.appendChild(traitItem);
+            });
+            
+            // Hide background section
+            const backgroundSection = document.getElementById('backgroundSection');
+            if (backgroundSection) {
+                backgroundSection.style.display = 'none';
+            }
+            
+            // Show results with animation
+            resultSection.classList.remove('hidden');
+            gsap.from(resultSection, {
+                y: 20,
+                opacity: 0,
+                duration: 0.6,
+                ease: 'power2.out'
+            });
+            
+            // Scroll to results
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>
